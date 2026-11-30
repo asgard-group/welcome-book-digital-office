@@ -1,15 +1,16 @@
 /**
- * A piece of Notion-sourced text, auto-translated to English at sync time
- * (see `scripts/sync-notion.mjs`'s `translateToEnglish`). `en` falls back to
- * the French text when translation wasn't available at sync time.
+ * A text typed in French in the client app's admin (« Livrets d'accueil »),
+ * translated to English by DeepL when saved. `en` repeats the French text when
+ * translation wasn't available.
  */
 export type Bilingual = { fr: string; en: string };
 
 /**
  * Shape of a single building's guest-facing data.
  *
- * Served by `GET /api/building` (see `netlify/functions/building.ts`), backed
- * by `netlify/functions/_data/buildings.json`. Keep this in sync with that file.
+ * Served by `GET /api/building` (see `netlify/functions/building.ts`), which reads
+ * it from the JORO client app (`WelcomeBookContent` in its `lib/welcomeBooks.ts`:
+ * keep the two in step), falling back to `netlify/functions/_data/buildings.json`.
  */
 export type PropertyData = {
   /** Stable building identifier; matches its key in `buildings.json`. */
@@ -42,22 +43,21 @@ export type PropertyData = {
   backgroundUrl?: string;
   /** Client logo, served from /buildings/<id>/. Optional until every building sets it. */
   logoUrl?: string;
-  /** From the building's Notion "Services" sub-database. Optional until synced. */
+  /** « Services » tab of the admin. */
   services?: {
     included: { name: Bilingual; icon: string }[];
     quote: { name: Bilingual; icon: string; email?: string }[];
   };
   /**
-   * From the building's Notion "Adresses utiles" sub-database, grouped by category id.
-   * Optional until synced. `name`/`address` aren't translated (real place names/addresses).
+   * « Adresses utiles » tab of the admin, grouped by category id.
+   * `name`/`address` aren't translated (real place names/addresses).
    */
   addresses?: Record<
     string,
     { name: string; address: string; distance?: string; price?: string; description?: Bilingual }[]
   >;
   /**
-   * From the building's Notion "Guide de l'espace" sub-databases (equipment + floors),
-   * merged into one ordered list of sections. Optional until synced.
+   * « Guide de l'espace » tab of the admin: equipment and floor sections, in display order.
    */
   facilities?: {
     sections: {
