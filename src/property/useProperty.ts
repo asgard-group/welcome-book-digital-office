@@ -1,6 +1,7 @@
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import type { PropertyData } from "./types";
+import { usePreviewDraft } from "./preview";
 
 /** Building slug used by the "/" → "/:buildingSlug" redirect and dev fallbacks. */
 export const DEFAULT_BUILDING_SLUG = "lamartine";
@@ -58,6 +59,10 @@ export function useProperty() {
     staleTime: 5 * 60 * 1000,
     retry: false,
   });
+
+  // Aperçu depuis l'admin : le brouillon remplace la version enregistrée.
+  const draft = usePreviewDraft(buildingSlug);
+  if (draft) return { data: draft, isLoading: false, isError: false, error: null };
 
   return {
     data: query.data ?? null,

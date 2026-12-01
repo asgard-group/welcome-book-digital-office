@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider } from "@/i18n/LanguageContext";
 import { ThemeProvider } from "@/theme/ThemeContext";
 import { BuildingGate } from "@/components/BuildingGate";
+import { DesktopFrame } from "@/components/DesktopFrame";
 import { DEFAULT_BUILDING_SLUG } from "@/property/useProperty";
 import Welcome from "./pages/Welcome";
 import Onboarding from "./pages/Onboarding";
@@ -46,13 +47,15 @@ const App = () => (
               {/* One building per sub-URL (e.g. /lamartine/*): each is a fixed, public URL. */}
               <Route path="/:buildingSlug" element={<BuildingGate />}>
                 <Route index element={<OnboardingGate />} />
-                <Route path="home" element={<Welcome />} />
-                <Route path="checkin" element={<Checkin />} />
-                <Route path="checkout" element={<Checkout />} />
-                <Route path="facilities" element={<Facilities />} />
-                <Route path="services" element={<Services />} />
-                <Route path="explore" element={<Explore />} />
-                <Route path="info" element={<InfoPage />} />
+                <Route element={<DesktopFrame />}>
+                  <Route path="home" element={<Welcome />} />
+                  <Route path="checkin" element={<Checkin />} />
+                  <Route path="checkout" element={<Checkout />} />
+                  <Route path="facilities" element={<Facilities />} />
+                  <Route path="services" element={<Services />} />
+                  <Route path="explore" element={<Explore />} />
+                  <Route path="info" element={<InfoPage />} />
+                </Route>
               </Route>
 
               <Route path="*" element={<NotFound />} />

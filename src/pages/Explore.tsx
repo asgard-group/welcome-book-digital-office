@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import {
-  ChevronLeft,
   ChevronRight,
   UtensilsCrossed,
   ParkingSquare,
@@ -13,9 +12,9 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { PageShell } from "@/components/PageShell";
 import { ExternalLink } from "@/components/ExternalLink";
-import { useProperty, DEFAULT_BACKGROUND_URL, DEFAULT_LOGO_URL } from "@/property/useProperty";
-import joroLogo from "@/assets/logo-joro-office.png";
+import { useProperty } from "@/property/useProperty";
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
   restaurants: UtensilsCrossed,
@@ -40,106 +39,62 @@ export default function Explore() {
 
 
   return (
-    <div className="h-app-shell w-full bg-brand-surface dark:bg-brand-ink overflow-hidden">
-      <div className="mx-auto w-full max-w-[760px] h-app-shell relative overflow-hidden shadow-sm">
-        {/* Background image (non-scrolling shell keeps it static; only the content below scrolls) */}
-        <img
-          src={property?.backgroundUrl ?? DEFAULT_BACKGROUND_URL}
-          alt={property?.name ?? ""}
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-brand-ink/30 dark:bg-brand-ink/30" />
-
-        {/* Content */}
-        <div className="relative z-10 flex flex-col h-full overflow-y-auto pb-6">
-          {/* Back arrow */}
-          <div className="sticky top-0 z-20 px-4 pt-4 flex items-center shrink-0">
-            <Link to={`/${buildingSlug}/home`} aria-label={t.common.back} className="h-[41px] w-[41px] flex items-center justify-center backdrop-blur-md bg-white/30 dark:bg-brand-ink/50 rounded-[6px]">
-              <ChevronLeft className="h-6 w-6 text-white" />
-            </Link>
-          </div>
-
-          {/* Title */}
-          <div className="text-center px-4 pt-[30px] mb-5 shrink-0">
-            <h1 className="text-[32px] leading-tight font-serif font-semibold text-white uppercase">
-              {t.explore.title}
-            </h1>
-            <p className="text-base text-white/80">
-              {t.explore.subtitle}
-            </p>
-          </div>
-
-          {/* Widgets */}
-          <div className="px-[30px] space-y-4">
-            <div className="grid grid-cols-3 md:grid-cols-6 lg:grid-cols-6 gap-3">
-              {categories.map((cat) => (
-                <button
-                  key={cat.id}
-                  onClick={() => setActive(cat.id)}
-                  className={cn(
-                    "flex flex-col items-center justify-center gap-[6px] w-full aspect-[106/92] rounded-xl text-sm font-medium transition-colors backdrop-blur-md",
-                    active === cat.id
-                      ? "bg-brand-ink text-white dark:bg-white dark:text-brand-ink"
-                      : "bg-brand-surface/80 dark:bg-brand-ink/80 text-brand-ink dark:text-white hover:bg-brand-surface/90 dark:hover:bg-brand-ink/85"
-                  )}
-                >
-                  <cat.icon className="h-7 w-7 shrink-0" strokeWidth={1.5} />
-                  <span className="truncate">{cat.label}</span>
-                </button>
-              ))}
-            </div>
-
-            <div className="space-y-3">
-              {displayList?.length === 0 && (
-                <p className="text-center text-sm text-white/80 py-6">
-                  {t.explore.comingSoon}
-                </p>
+    <PageShell title={t.explore.title} subtitle={t.explore.subtitle}>
+      {/* Widgets */}
+      <div className="px-[30px] space-y-4 lg:px-10">
+        <div className="grid grid-cols-3 md:grid-cols-6 lg:grid-cols-6 gap-3 lg:max-w-[720px]">
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => setActive(cat.id)}
+              className={cn(
+                "flex flex-col items-center justify-center gap-[6px] w-full aspect-[106/92] rounded-xl text-sm font-medium transition-colors backdrop-blur-md",
+                active === cat.id
+                  ? "bg-brand-ink text-white dark:bg-white dark:text-brand-ink"
+                  : "bg-brand-surface/80 dark:bg-brand-ink/80 text-brand-ink dark:text-white hover:bg-brand-surface/90 dark:hover:bg-brand-ink/85"
               )}
-              {displayList?.map((place, i) => (
-                <ExternalLink
-                  key={`${place.name}-${i}`}
-                  href={`https://www.google.com/maps/search/${encodeURIComponent(
-                    place.address ? `${place.name}, ${place.address}` : place.name
-                  )}`}
-                  newTab
-                  className="flex items-center justify-between rounded-xl px-4 py-3 backdrop-blur-md bg-brand-surface/80 dark:bg-brand-ink/80 hover:bg-brand-surface/90 dark:hover:bg-brand-ink/85 transition-colors"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[17px] font-semibold text-brand-ink dark:text-white truncate">
-                      {place.name}
-                    </p>
-                    {[place.description?.[lang], place.distance, place.price].filter(Boolean).length > 0 && (
-                      <p className="text-[14px] text-brand-ink/70 dark:text-white/80 mt-0.5 truncate">
-                        {[place.description?.[lang], place.distance, place.price].filter(Boolean).join(" · ")}
-                      </p>
-                    )}
-                  </div>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-ink/10 dark:bg-white/10 shrink-0 ml-3">
-                    <ChevronRight
-                      className="h-5 w-5 text-brand-ink dark:text-white"
-                      strokeWidth={1.75}
-                    />
-                  </span>
-                </ExternalLink>
-              ))}
-            </div>
-          </div>
+            >
+              <cat.icon className="h-7 w-7 shrink-0" strokeWidth={1.5} />
+              <span className="truncate">{cat.label}</span>
+            </button>
+          ))}
+        </div>
 
-          {/* Footer logo */}
-          <div className="flex items-center justify-center gap-5 pt-8">
-            <img
-              src={joroLogo}
-              alt="Jöro Office"
-              className="h-[25px] w-auto object-contain brightness-0 invert"
-            />
-            <img
-              src={property?.logoUrl ?? DEFAULT_LOGO_URL}
-              alt="Logo"
-              className="h-auto max-h-[36px] max-w-[125px] w-auto object-contain brightness-0 invert"
-            />
-          </div>
+        <div className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
+          {displayList?.length === 0 && (
+            <p className="text-center text-sm text-white/80 py-6 lg:col-span-2 lg:text-brand-ink/70 dark:lg:text-white/80">
+              {t.explore.comingSoon}
+            </p>
+          )}
+          {displayList?.map((place, i) => (
+            <ExternalLink
+              key={`${place.name}-${i}`}
+              href={`https://www.google.com/maps/search/${encodeURIComponent(
+                place.address ? `${place.name}, ${place.address}` : place.name
+              )}`}
+              newTab
+              className="flex items-center justify-between rounded-xl px-4 py-3 backdrop-blur-md bg-brand-surface/80 dark:bg-brand-ink/80 hover:bg-brand-surface/90 dark:hover:bg-brand-ink/85 transition-colors"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="text-[17px] font-semibold text-brand-ink dark:text-white truncate">
+                  {place.name}
+                </p>
+                {[place.description?.[lang], place.distance, place.price].filter(Boolean).length > 0 && (
+                  <p className="text-[14px] text-brand-ink/70 dark:text-white/80 mt-0.5 truncate">
+                    {[place.description?.[lang], place.distance, place.price].filter(Boolean).join(" · ")}
+                  </p>
+                )}
+              </div>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-ink/10 dark:bg-white/10 shrink-0 ml-3">
+                <ChevronRight
+                  className="h-5 w-5 text-brand-ink dark:text-white"
+                  strokeWidth={1.75}
+                />
+              </span>
+            </ExternalLink>
+          ))}
         </div>
       </div>
-    </div>
+    </PageShell>
   );
 }

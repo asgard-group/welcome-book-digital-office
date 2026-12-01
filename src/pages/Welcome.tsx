@@ -1,38 +1,21 @@
-import { Link, useParams } from "react-router-dom";
-import {
-  KeyRound,
-  Home as HomeIcon,
-  Info as InfoIcon,
-  Compass,
-  Recycle,
-  ConciergeBell,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { Link, Navigate, useParams } from "react-router-dom";
 import joroLogo from "@/assets/logo-joro-office.png";
 import { SettingsPopover } from "@/components/SettingsPopover";
+import { useIsDesktop } from "@/hooks/use-is-desktop";
 import { useProperty, DEFAULT_BACKGROUND_URL, DEFAULT_LOGO_URL } from "@/property/useProperty";
 import { useLanguage } from "@/i18n/LanguageContext";
-
-type MenuItem = {
-  label: string;
-  desc?: string;
-  icon: LucideIcon;
-  to: string;
-};
+import { buildMenu } from "@/property/menu";
 
 export default function Welcome() {
   const { data: property } = useProperty();
   const { t } = useLanguage();
   const { buildingSlug } = useParams<{ buildingSlug: string }>();
+  const isDesktop = useIsDesktop();
 
-  const menu: MenuItem[] = [
-    { label: t.welcome.menu.checkin, icon: KeyRound, to: `/${buildingSlug}/checkin` },
-    { label: t.welcome.menu.facilities, icon: HomeIcon, to: `/${buildingSlug}/facilities` },
-    { label: t.welcome.menu.services, icon: ConciergeBell, to: `/${buildingSlug}/services` },
-    { label: t.welcome.menu.info, icon: InfoIcon, to: `/${buildingSlug}/info` },
-    { label: t.welcome.menu.explore, icon: Compass, to: `/${buildingSlug}/explore` },
-    { label: t.welcome.menu.checkout, icon: Recycle, to: `/${buildingSlug}/checkout` },
-  ];
+  const menu = buildMenu(buildingSlug, t);
+
+  // Sur desktop l'accueil est porté par le panneau gauche de DesktopFrame : on ouvre la première rubrique.
+  if (isDesktop) return <Navigate to={menu[0].to} replace />;
 
   return (
     <div className="h-app-shell w-full bg-brand-surface dark:bg-brand-ink">
