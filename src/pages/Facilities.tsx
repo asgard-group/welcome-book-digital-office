@@ -11,14 +11,13 @@ import {
   Building2,
   DoorOpen,
   Sun,
-  ChevronLeft,
   ExternalLink,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { PageShell } from "@/components/PageShell";
 import { ExternalLink as ExternalLinkConfirm } from "@/components/ExternalLink";
-import { useProperty, DEFAULT_BACKGROUND_URL, DEFAULT_LOGO_URL } from "@/property/useProperty";
-import joroLogo from "@/assets/logo-joro-office.png";
+import { useProperty, DEFAULT_BACKGROUND_URL } from "@/property/useProperty";
 
 // Maps the "icone"/"icon" Select option chosen in Notion's "Guide de l'espace"
 // tables to a lucide icon. Falls back to a generic icon per section kind below.
@@ -41,136 +40,92 @@ export default function Facilities() {
   }));
 
   return (
-    <div className="h-app-shell w-full bg-brand-surface dark:bg-brand-ink overflow-hidden">
-      <div className="mx-auto w-full max-w-[760px] h-app-shell relative overflow-hidden shadow-sm">
-        {/* Background image (non-scrolling shell keeps it static; only the content below scrolls) */}
-        <img
-          src={property?.backgroundUrl ?? DEFAULT_BACKGROUND_URL}
-          alt={property?.name ?? ""}
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-brand-ink/30 dark:bg-brand-ink/30" />
-
-        {/* Content */}
-        <div className="relative z-10 flex flex-col h-full overflow-y-auto pb-6">
-          {/* Back arrow */}
-          <div className="sticky top-0 z-20 px-4 pt-4 flex items-center shrink-0">
-            <Link to={`/${buildingSlug}/home`} aria-label={t.common.back} className="h-[41px] w-[41px] flex items-center justify-center backdrop-blur-md bg-white/30 dark:bg-brand-ink/50 rounded-[6px]">
-              <ChevronLeft className="h-6 w-6 text-white" />
-            </Link>
-          </div>
-
-          {/* Title */}
-          <div className="text-center px-4 pt-[30px] mb-5 shrink-0">
-            <h1 className="text-[32px] leading-tight font-serif font-semibold text-white uppercase">
-              {t.facilities.title}
-            </h1>
-            <p className="text-base text-white/80">
-              {t.facilities.subtitle}
-            </p>
-          </div>
-
-          {/* Widgets */}
-          <div className="px-[30px] space-y-4">
-            {/* Sections accordion */}
-            <Accordion type="multiple" className="space-y-3">
-              {sections.map((section) => (
-                <AccordionItem
-                  key={section.id}
-                  value={section.id}
-                  className="rounded-xl px-4 backdrop-blur-md bg-brand-surface/80 dark:bg-brand-ink/80"
-                >
-                  <AccordionTrigger className="hover:no-underline py-4">
-                    <div className="flex items-center gap-3">
-                      <section.icon
-                        className="h-5 w-5 text-brand-ink dark:text-white"
-                        strokeWidth={2}
-                      />
-                      <span className="font-semibold text-brand-ink dark:text-white">
-                        {section.title[lang]}
-                      </span>
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent className="pb-4">
-                    {section.kind === "video" ? (
-                      <div className="pt-1 space-y-3">
-                        {section.items.map((item) => (
-                          <div key={item.name.fr} className="flex items-center gap-3">
-                            <img
-                              src={item.imageUrl ?? property?.backgroundUrl ?? DEFAULT_BACKGROUND_URL}
-                              alt=""
-                              className="w-[5rem] h-[4rem] rounded-[0.5rem] object-cover shrink-0"
-                            />
-                            <div className="min-w-0 flex-1">
-                              <p className="text-sm font-medium text-brand-ink dark:text-white truncate">
-                                {item.name[lang]}
-                              </p>
-                              <p className="text-sm text-brand-ink/70 dark:text-white/70 truncate">
-                                {item.detail?.[lang] ?? t.facilities.noticeLabel}
-                              </p>
-                            </div>
-                            {item.videoUrl && (
-                              <ExternalLinkConfirm
-                                href={item.videoUrl}
-                                newTab
-                                aria-label={t.facilities.videoLinkLabel}
-                                className="text-brand-ink dark:text-white shrink-0"
-                              >
-                                <ExternalLink className="h-5 w-5" strokeWidth={1.75} />
-                              </ExternalLinkConfirm>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="pt-1">
+    <PageShell title={t.facilities.title} subtitle={t.facilities.subtitle}>
+      {/* Widgets */}
+      <div className="px-[30px] space-y-4 lg:px-10">
+        {/* Sections accordion */}
+        <Accordion type="multiple" className="space-y-3">
+          {sections.map((section) => (
+            <AccordionItem
+              key={section.id}
+              value={section.id}
+              className="rounded-xl px-4 backdrop-blur-md bg-brand-surface/80 dark:bg-brand-ink/80"
+            >
+              <AccordionTrigger className="hover:no-underline py-4">
+                <div className="flex items-center gap-3">
+                  <section.icon
+                    className="h-5 w-5 text-brand-ink dark:text-white"
+                    strokeWidth={2}
+                  />
+                  <span className="font-semibold text-brand-ink dark:text-white">
+                    {section.title[lang]}
+                  </span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pb-4">
+                {section.kind === "video" ? (
+                  <div className="pt-1 space-y-3">
+                    {section.items.map((item) => (
+                      <div key={item.name.fr} className="flex items-center gap-3">
                         <img
-                          src={section.imageUrl ?? property?.backgroundUrl ?? DEFAULT_BACKGROUND_URL}
+                          src={item.imageUrl ?? property?.backgroundUrl ?? DEFAULT_BACKGROUND_URL}
                           alt=""
-                          className="w-full aspect-[16/7] rounded-lg object-cover mb-4"
+                          className="w-[5rem] h-[4rem] rounded-[0.5rem] object-cover shrink-0"
                         />
-                        <div className="space-y-3">
-                          {section.items.map((item) => (
-                            <div key={item.name.fr} className="grid grid-cols-2 items-start gap-4">
-                              <p className="text-sm font-medium text-brand-ink dark:text-white">
-                                {item.name[lang]}
-                              </p>
-                              <div className="text-left">
-                                {(item.detail?.[lang] ?? "").split("\n").map((line, i) => (
-                                  <p
-                                    key={i}
-                                    className="text-sm text-brand-ink/70 dark:text-white/80 leading-snug"
-                                  >
-                                    {line}
-                                  </p>
-                                ))}
-                              </div>
-                            </div>
-                          ))}
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium text-brand-ink dark:text-white truncate">
+                            {item.name[lang]}
+                          </p>
+                          <p className="text-sm text-brand-ink/70 dark:text-white/70 truncate">
+                            {item.detail?.[lang] ?? t.facilities.noticeLabel}
+                          </p>
                         </div>
+                        {item.videoUrl && (
+                          <ExternalLinkConfirm
+                            href={item.videoUrl}
+                            newTab
+                            aria-label={t.facilities.videoLinkLabel}
+                            className="text-brand-ink dark:text-white shrink-0"
+                          >
+                            <ExternalLink className="h-5 w-5" strokeWidth={1.75} />
+                          </ExternalLinkConfirm>
+                        )}
                       </div>
-                    )}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </div>
-
-          {/* Footer logo */}
-          <div className="flex items-center justify-center gap-5 pt-8">
-            <img
-              src={joroLogo}
-              alt="Jöro Office"
-              className="h-[25px] w-auto object-contain brightness-0 invert"
-            />
-            <img
-              src={property?.logoUrl ?? DEFAULT_LOGO_URL}
-              alt="Logo"
-              className="h-auto max-h-[36px] max-w-[125px] w-auto object-contain brightness-0 invert"
-            />
-          </div>
-        </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="pt-1">
+                    <img
+                      src={section.imageUrl ?? property?.backgroundUrl ?? DEFAULT_BACKGROUND_URL}
+                      alt=""
+                      className="w-full aspect-[16/7] rounded-lg object-cover mb-4"
+                    />
+                    <div className="space-y-3">
+                      {section.items.map((item) => (
+                        <div key={item.name.fr} className="grid grid-cols-2 items-start gap-4">
+                          <p className="text-sm font-medium text-brand-ink dark:text-white">
+                            {item.name[lang]}
+                          </p>
+                          <div className="text-left">
+                            {(item.detail?.[lang] ?? "").split("\n").map((line, i) => (
+                              <p
+                                key={i}
+                                className="text-sm text-brand-ink/70 dark:text-white/80 leading-snug"
+                              >
+                                {line}
+                              </p>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
       </div>
-    </div>
+    </PageShell>
   );
 }
